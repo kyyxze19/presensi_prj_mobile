@@ -1,0 +1,29 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EmployeeController;
+use App\Http\Controllers\Api\WorkLocationController;
+use App\Http\Controllers\Api\AttendanceController;
+
+// Route login
+Route::post('/login', [AuthController::class, 'login']);
+
+// Route untuk mengambil data user yang sedang login
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+// Route lokasi kerja & presensi LBS (dapat diakses oleh semua user yang telah login)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/work-locations', [WorkLocationController::class, 'index']);
+    Route::get('/work-locations/{id}', [WorkLocationController::class, 'show']);
+    Route::post('/locations/validate', [WorkLocationController::class, 'validateLocation']);
+    Route::post('/attendances/check-in', [AttendanceController::class, 'checkIn']);
+    Route::get('/attendances/today', [AttendanceController::class, 'todayStatus']);
+});
+
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::apiResource('employees', EmployeeController::class);
+});
